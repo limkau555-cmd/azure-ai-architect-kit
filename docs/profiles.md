@@ -86,11 +86,27 @@ The API reads these. Bicep sets them in Azure; `run_local.py` and `run_eval.py` 
 | `SEARCH_MODE` | `hybrid`, `vector`, `keyword` | Azure AI Search query type |
 | `TOP_K` | `4` | Chunks sent to the model |
 | `MIN_RETRIEVAL_SCORE` | empty | Below this score, answer "I don't know" without calling the model |
+| `MAX_RETRIES` | `3` | Retries after 429 or 5xx model and Search responses; `0` disables retries |
+| `RETRY_MAX_WAIT_SECONDS` | `8` | Maximum wait per retry, in seconds |
 | `LLM_BASE_URL` | `http://localhost:11434/v1` | Local model server |
 | `LOCAL_CHAT_MODEL` / `LOCAL_EMBEDDING_MODEL` | `llama3.2:3b` / `nomic-embed-text` | Local model names |
 | `EMBEDDING_DIMENSIONS` | 1536 (Azure), 768 (local) | Must match the embedding model and the index |
 | `INGEST_ON_STARTUP` | `true` in `secure`, `local`, `free` | Build the index when the app starts if it is empty |
 | `AZURE_AI_TOKEN_SCOPE` | `https://ai.azure.com/.default` | Entra ID scope for model calls |
+
+Retries use exponential backoff with jitter. A valid `Retry-After` header takes precedence;
+if it exceeds the maximum wait, the request fails instead of retrying too early. These
+settings can also be set with `azd env set` before provisioning (the Azure template
+requires whole seconds). Retrying a failed model
+call can result in additional token charges if the provider processed the earlier request.
+Network exceptions are not retried by this per-request policy.
+
+With the defaults, one request can make four attempts and wait up to 24 seconds
+between them, in addition to the time spent on each attempt. The model client's
+60-second HTTP timeout applies to individual network operations, not the whole
+question; a question also calls the embedding model and Search. Several slow
+responses can therefore make a question take minutes. Set retry limits with your
+application's latency needs in mind.
 
 ## Switching models locally
 

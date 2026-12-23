@@ -36,6 +36,8 @@
     "enableBudget": { "value": "${ENABLE_BUDGET=true}" },
     "budgetAmount": { "value": "${BUDGET_AMOUNT=0}" },
     "alertEmail": { "value": "${ALERT_EMAIL=}" },
+    "maxRetries": { "value": "${MAX_RETRIES=3}" },
+    "retryMaxWaitSeconds": { "value": "${RETRY_MAX_WAIT_SECONDS=8}" },
 
     "apiExists": { "value": "${SERVICE_API_RESOURCE_EXISTS=false}" }
   }
