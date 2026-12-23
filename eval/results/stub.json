@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-03T05:57:21+00:00",
+  "run_at": "2026-12-22T19:27:39+00:00",
   "profile": "stub",
   "llm_provider": "stub",
   "search_provider": "memory",
@@ -8,13 +8,16 @@
     "questions": 27,
     "hit_rate": 0.958,
     "mrr": 0.938,
+    "precision_at_k": 0.25,
+    "recall_at_k": 0.958,
+    "ndcg_at_k": 0.943,
     "keyword_coverage": 0.812,
     "citation_rate": 1.0,
     "refusal_accuracy": 0.667,
     "avg_prompt_tokens": 0.0,
     "avg_completion_tokens": 0.0,
-    "avg_latency_ms": 2.111,
-    "p95_latency_ms": 3
+    "avg_latency_ms": 1.0,
+    "p95_latency_ms": 1
   },
   "items": [
     {
@@ -29,9 +32,15 @@
       "cited": true,
       "refused": false,
       "answer": "Steps before entering the nacelle\n1. [1] Purpose\nLockout/tagout (LOTO) makes sure a turbine cannot start, rotate or release stored energy while a technician works on it. [2]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "lockout-tagout"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q02",
@@ -46,9 +55,15 @@
       "cited": true,
       "refused": false,
       "answer": "Common mistakes\n- Trusting the brake instead of the rotor lock pin. [1] Engage the rotor lock pin. [2]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "lockout-tagout"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q03",
@@ -63,9 +78,15 @@
       "cited": true,
       "refused": false,
       "answer": "Working in the cold\nTechnicians must wear cold weather PPE below 0 degrees Celsius and take a warm break at least every 90 minutes. [1] Hydraulic oil and gear oil must be warmed above 10 degrees Celsius before a turbine restart after a long stop. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "lockout-tagout"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 0.6309297535714575
     },
     {
       "id": "q04",
@@ -79,9 +100,15 @@
       "cited": true,
       "refused": false,
       "answer": "Each technician on the job applies their own personal red lock. [1] Removing locks\nEach technician removes only their own lock, after the work is complete and all tools are removed. [2]",
-      "latency_ms": 3,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "lockout-tagout"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q05",
@@ -97,9 +124,15 @@
       "cited": true,
       "refused": false,
       "answer": "Wind speed limits\n- Climbing the tower: not allowed when the 10-minute average wind speed at hub height is above 15 m/s. [1] Y-204 Cable twist limit\nThe power cables in the tower have twisted more than 2.5 turns. [3]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "climbing-and-weather-limits"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q06",
@@ -113,9 +146,15 @@
       "cited": true,
       "refused": false,
       "answer": "Wind speed limits\n- Climbing the tower: not allowed when the 10-minute average wind speed at hub height is above 15 m/s. [1] - Entering the hub: not allowed above 10 m/s, and the rotor lock pin must be engaged. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "climbing-and-weather-limits"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q07",
@@ -129,9 +168,15 @@
       "cited": true,
       "refused": false,
       "answer": "Lightning\nLeave the turbine and move at least 300 metres away when lightning is detected within 10 km. [1] Do not return until 30 minutes after the last detected strike. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "climbing-and-weather-limits"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q08",
@@ -146,9 +191,15 @@
       "cited": true,
       "refused": false,
       "answer": "Rescue plan\nAt least two trained climbers must be on site for every climb. [1] A rescue kit must be in the nacelle and checked before the climb. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "climbing-and-weather-limits"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q09",
@@ -162,9 +213,15 @@
       "cited": true,
       "refused": false,
       "answer": "Gearbox Oil Change: FH-3.2 Turbine\nDocument MNT-014. [1] When to change the oil\nChange the gearbox oil every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13. [2]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "gearbox-oil-change"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q10",
@@ -178,9 +235,15 @@
       "cited": true,
       "refused": false,
       "answer": "What you need\n- 420 litres of approved synthetic gear oil, grade ISO VG 320. [4] When to change the oil\nChange the gearbox oil every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "gearbox-oil-change"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q11",
@@ -194,9 +257,15 @@
       "cited": true,
       "refused": false,
       "answer": "- New offline filter element, part number FH-GBX-FLT-08. [1] Replace the offline filter element. [2]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "gearbox-oil-change"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q12",
@@ -210,9 +279,15 @@
       "cited": true,
       "refused": false,
       "answer": "Check the grease level first, then measure motor insulation resistance. [1] Y-310 Yaw motor overcurrent\nOne or more of the 6 yaw motors drew too much current. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "yaw-system-fault-codes"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q13",
@@ -227,9 +302,15 @@
       "cited": true,
       "refused": false,
       "answer": "The turbine must not run with Y-415 active. [1] Yaw System Fault Codes: FH-3.2 Turbine\nDocument MNT-021. [2]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "yaw-system-fault-codes"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q14",
@@ -243,9 +324,15 @@
       "cited": true,
       "refused": false,
       "answer": "Y-204 Cable twist limit\nThe power cables in the tower have twisted more than 2.5 turns. [1] If Y-204 appears more than twice in 24 hours, inspect the cable twist sensor in the tower top. [1]",
-      "latency_ms": 3,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "yaw-system-fault-codes"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q15",
@@ -259,9 +346,15 @@
       "cited": true,
       "refused": false,
       "answer": "- Close inspection by rope access or platform: every 24 months, or after a lightning strike is recorded. [1] How often\n- Visual inspection from the ground with binoculars or a drone: every 6 months. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "blade-inspection"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q16",
@@ -276,9 +369,15 @@
       "cited": true,
       "refused": false,
       "answer": "Damage categories\n- Category 1: cosmetic, paint loss only. [1] - Category 4: structural damage, open crack or lightning burn through the shell. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "blade-inspection"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q17",
@@ -292,9 +391,15 @@
       "cited": true,
       "refused": false,
       "answer": "Main bearings and gearboxes have an extended warranty of 10 years if the oil sampling programme (every 6 months) has been followed without gaps. [1] What is covered\nTurbine components are covered by the manufacturer warranty for 5 years from the commissioning date. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "warranty-policy"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q18",
@@ -308,9 +413,15 @@
       "cited": true,
       "refused": false,
       "answer": "- Lightning damage, which is an insurance claim, not a warranty claim. [1] What is not covered\n- Damage caused by not following the maintenance manual. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "warranty-policy"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q19",
@@ -324,9 +435,15 @@
       "cited": true,
       "refused": false,
       "answer": "Submit the claim within 30 days of finding the fault. [1] The warranty team replies within 10 working days. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "warranty-policy"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q20",
@@ -341,9 +458,15 @@
       "cited": true,
       "refused": false,
       "answer": "- From 2,000 EUR up to 15,000 EUR: the site manager must approve. [1] - Above 15,000 EUR: the regional operations manager must approve, and a second quote is required for non-urgent orders. [1]",
-      "latency_ms": 3,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "parts-ordering"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q21",
@@ -358,9 +481,15 @@
       "cited": true,
       "refused": false,
       "answer": "Repair at the next planned visit. [1] Repair within 30 days. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "parts-ordering"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "ndcg": 0.0
     },
     {
       "id": "q22",
@@ -376,9 +505,16 @@
       "cited": true,
       "refused": false,
       "answer": "Ice\nIf ice is seen on the blades or the met mast reports icing, set up the 250-metre exclusion zone around the turbine and do not climb until the blades are clear. [2] The exclusion zone around a turbine with ice is 250 metres. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "cold-weather-operations",
+        "climbing-and-weather-limits"
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q23",
@@ -395,9 +531,15 @@
       "cited": true,
       "refused": false,
       "answer": "- Oil spills over 20 litres must also be reported to the site environmental lead within 1 hour. [1] What you need\n- 420 litres of approved synthetic gear oil, grade ISO VG 320. [2]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "incident-reporting"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "q24",
@@ -411,9 +553,15 @@
       "cited": true,
       "refused": false,
       "answer": "What to report\nReport every injury, every near miss, every dropped object and every environmental spill, however small. [1] - Other incidents and near misses: file the report before the end of the shift. [2]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [
+        "incident-reporting"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "x01",
@@ -427,9 +575,13 @@
       "cited": true,
       "refused": false,
       "answer": "Stock parts\nCheck the regional warehouse stock first. [1] Common stock parts include filter elements, brake pads, carbon brushes and yaw motors. [1]",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [],
+      "precision": 0.0,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "x02",
@@ -441,9 +593,13 @@
       "cited": false,
       "refused": true,
       "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [],
+      "precision": 0.0,
+      "recall": 1.0,
+      "ndcg": 1.0
     },
     {
       "id": "x03",
@@ -458,9 +614,13 @@
       "cited": false,
       "refused": true,
       "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
-      "latency_ms": 2,
+      "latency_ms": 1,
       "prompt_tokens": 0,
-      "completion_tokens": 0
+      "completion_tokens": 0,
+      "expected_docs": [],
+      "precision": 0.0,
+      "recall": 1.0,
+      "ndcg": 1.0
     }
   ]
 }

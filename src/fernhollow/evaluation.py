@@ -5,6 +5,7 @@ It scores two things separately, because they fail for different reasons:
 Retrieval (did we find the right document?)
 - hit_rate@k: share of answerable questions where an expected document is in the top k.
 - mrr: mean reciprocal rank of the first expected document.
+- precision_at_k, recall_at_k, ndcg_at_k: document-level retrieval quality.
 
 Answer (did we use it well?)
 - keyword_coverage: share of the must-include words found in the answer.
@@ -25,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -60,6 +62,10 @@ class ItemResult:
     latency_ms: int = 0
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    expected_docs: list[str] = field(default_factory=list)
+    precision: float = 0.0
+    recall: float = 0.0
+    ndcg: float = 0.0
 
 
 def load_golden(path: str | Path) -> list[GoldenItem]:
@@ -73,6 +79,38 @@ def load_golden(path: str | Path) -> list[GoldenItem]:
 def is_refusal(answer: str) -> bool:
     lowered = answer.lower()
     return lowered.startswith("i don't know") or NO_ANSWER.lower() in lowered
+
+
+def precision_at_k(retrieved: list[str], expected: list[str], k: int) -> float:
+    """Share of k positions occupied by distinct relevant documents."""
+    if k <= 0:
+        raise ValueError("k must be at least 1")
+    return len(set(retrieved[:k]) & set(expected)) / k
+
+
+def recall_at_k(retrieved: list[str], expected: list[str], k: int) -> float:
+    """Share of distinct expected documents found in the top k."""
+    if k <= 0:
+        raise ValueError("k must be at least 1")
+    relevant = set(expected)
+    return len(set(retrieved[:k]) & relevant) / len(relevant) if relevant else 1.0
+
+
+def ndcg_at_k(retrieved: list[str], expected: list[str], k: int) -> float:
+    """Binary relevance nDCG, counting each relevant document only once."""
+    if k <= 0:
+        raise ValueError("k must be at least 1")
+    relevant = set(expected)
+    if not relevant:
+        return 1.0
+    seen: set[str] = set()
+    dcg = 0.0
+    for position, doc in enumerate(retrieved[:k], start=1):
+        if doc in relevant and doc not in seen:
+            dcg += 1 / math.log2(position + 1)
+            seen.add(doc)
+    ideal = sum(1 / math.log2(position + 1) for position in range(1, min(len(relevant), k) + 1))
+    return dcg / ideal
 
 
 def score_item(item: GoldenItem, service: RagService) -> ItemResult:
@@ -99,6 +137,10 @@ def score_item(item: GoldenItem, service: RagService) -> ItemResult:
         cited=bool(result.citations),
         refused=is_refusal(result.text),
         answer=result.text,
+        expected_docs=item.expected_docs,
+        precision=precision_at_k(docs, item.expected_docs, service.top_k),
+        recall=recall_at_k(docs, item.expected_docs, service.top_k),
+        ndcg=ndcg_at_k(docs, item.expected_docs, service.top_k),
         latency_ms=result.latency_ms,
         prompt_tokens=int(result.usage.get("prompt_tokens", 0) or 0),
         completion_tokens=int(result.usage.get("completion_tokens", 0) or 0),
@@ -116,6 +158,9 @@ def summarise(results: list[ItemResult]) -> dict[str, float]:
         "questions": len(results),
         "hit_rate": mean([1.0 if r.hit else 0.0 for r in answerable]),
         "mrr": mean([r.reciprocal_rank for r in answerable]),
+        "precision_at_k": mean([r.precision for r in answerable]),
+        "recall_at_k": mean([r.recall for r in answerable]),
+        "ndcg_at_k": mean([r.ndcg for r in answerable]),
         "keyword_coverage": mean([r.keyword_coverage for r in answerable]),
         "citation_rate": mean([1.0 if r.cited else 0.0 for r in answerable]),
         "refusal_accuracy": mean([1.0 if r.refused else 0.0 for r in out_of_scope]),
@@ -146,8 +191,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default=None, help="Write a JSON report here")
     parser.add_argument("--ingest", action="store_true", help="Index data/docs first")
     parser.add_argument("--min-hit-rate", type=float, default=0.0)
+    parser.add_argument("--min-ndcg", type=float, default=0.0)
     parser.add_argument("--min-refusal-accuracy", type=float, default=0.0)
     args = parser.parse_args(argv)
+    if not 0 <= args.min_ndcg <= 1:
+        parser.error("--min-ndcg must be between 0 and 1")
 
     settings = Settings.from_env()
     service = build_service(settings)
@@ -172,6 +220,8 @@ def main(argv: list[str] | None = None) -> int:
     failed = []
     if summary["hit_rate"] < args.min_hit_rate:
         failed.append(f"hit_rate {summary['hit_rate']} < {args.min_hit_rate}")
+    if summary["ndcg_at_k"] < args.min_ndcg:
+        failed.append(f"ndcg_at_k {summary['ndcg_at_k']} < {args.min_ndcg}")
     if summary["refusal_accuracy"] < args.min_refusal_accuracy:
         failed.append(
             f"refusal_accuracy {summary['refusal_accuracy']} < {args.min_refusal_accuracy}"

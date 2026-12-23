@@ -15,6 +15,9 @@ The golden set and results for Fernhollow Assist. Code: `src/fernhollow/evaluati
 |---|---|
 | `hit_rate` | Did retrieval find an expected document in the top 4? |
 | `mrr` | How high was the first expected document ranked? (1.0 = always first) |
+| `precision_at_k` | What fraction of the k positions contain distinct expected documents? |
+| `recall_at_k` | What fraction of the distinct expected documents were found? |
+| `ndcg_at_k` | How well are expected documents ranked, compared with an ideal ranking? (1.0 is ideal) |
 | `keyword_coverage` | Does the answer contain the key facts? |
 | `citation_rate` | Does the answer cite at least one source? |
 | `refusal_accuracy` | Are out-of-scope questions refused? |
@@ -23,7 +26,18 @@ The golden set and results for Fernhollow Assist. Code: `src/fernhollow/evaluati
 
 These are cheap and deterministic. Model-graded metrics (groundedness, relevance) come in module 09.
 
-The .NET twin runs the same golden set with `src/dotnet/Fernhollow.Eval` and writes the same JSON. Its tests check that the .NET stub gives the same answers as [results/stub.json](results/stub.json), so regenerate that file when the Python app or the golden set changes ([src/dotnet/README.md](../src/dotnet/README.md)).
+The Python retrieval metrics use document IDs, deduplicated in the order of the retrieved chunks.
+Here k is the service's chunk retrieval limit (normally 4), so there can be fewer than k
+distinct documents; precision still divides by k. nDCG uses binary relevance and discounts
+lower ranks. Recall and nDCG are 1 when no documents are expected, but summary retrieval
+metrics average only answerable questions, excluding out-of-scope questions. Each item reports
+its expected documents, precision, recall and nDCG.
+
+The .NET twin runs the same golden set with `src/dotnet/Fernhollow.Eval`. Its tests check
+that the .NET stub gives the same answers and existing metrics as [results/stub.json](results/stub.json),
+so regenerate that file when the Python app or golden set changes
+([src/dotnet/README.md](../src/dotnet/README.md)). The new retrieval metrics and nDCG gate
+are currently Python-only.
 
 ## Results
 
@@ -33,7 +47,7 @@ The .NET twin runs the same golden set with `src/dotnet/Fernhollow.Eval` and wri
 | _Sunday_ | payg | gpt-5.4-mini + text-embedding-3-small | _pending real run_ | | | | | |
 | _later_ | local | llama3.2:3b + nomic-embed-text | _pending real run_ | | | | | |
 
-**How to read the stub row.** The stub "model" copies sentences that share words with the question, and the stub embeddings are word hashes. The row proves the pipeline and the harness work end to end, with no network. It says nothing about AI quality. Its imperfect refusal score is expected: a word-matching stub cannot tell that "Fernhollow shares" is off-topic. CI fails if the stub hit rate drops below 0.9, which catches broken chunking or retrieval code.
+**How to read the stub row.** The stub "model" copies sentences that share words with the question, and the stub embeddings are word hashes. The row proves the pipeline and the harness work end to end, with no network. It says nothing about AI quality. Its imperfect refusal score is expected: a word-matching stub cannot tell that "Fernhollow shares" is off-topic. CI fails if the stub hit rate or nDCG@k drops below 0.9, which catches broken chunking or retrieval code. The current stub nDCG@k is 0.943.
 
 ## Run it
 
@@ -44,6 +58,8 @@ python scripts/run_eval.py --profile payg      # after azd up
 ```
 
 Results go to `eval/results/<profile>-<date>.json`. When a challenge asks for evidence, commit the before and after files and add a row to the table above.
+To enforce an nDCG threshold, add `--min-ndcg 0.9`; the command exits nonzero if the
+rounded summary nDCG falls below the threshold.
 
 ## Adding questions
 
