@@ -68,3 +68,52 @@ def test_review_explains_bring_your_own_and_ptu():
     assert "private endpoints are created only for NEW resources" in text
     assert "PTU" in text
     assert "Budget alerts are OFF" in text
+
+
+def test_cost_estimates_follow_profile_defaults():
+    _, payg = review({"DEPLOYMENT_PROFILE": "payg"})
+    _, secure = review({"DEPLOYMENT_PROFILE": "secure"})
+    _, full = review({"DEPLOYMENT_PROFILE": "full"})
+    assert "Estimated subtotal                               $5.00" in "\n".join(payg)
+    assert "Estimated subtotal                               $93.33-$166.33" in "\n".join(secure)
+    assert "Estimated subtotal                               $202.46-$232.46" in "\n".join(full)
+
+
+def test_cost_estimate_uses_overrides_and_existing_resources():
+    ok, lines = review(
+        {
+            "DEPLOYMENT_PROFILE": "secure",
+            "AZURE_SEARCH_SKU": "free",
+            "AZURE_SEARCH_REPLICAS": "2",
+            "AZURE_SEARCH_PARTITIONS": "3",
+            "AZURE_EXISTING_OPENAI_ENDPOINT": "https://example.openai.azure.com",
+            "APP_MIN_REPLICAS": "1",
+        }
+    )
+    text = "\n".join(lines)
+    assert ok
+    assert "Search Basic (2 replicas x 3 partitions)" in text
+    assert "$442.38" in text
+    assert "Private endpoints (1)" in text
+    assert "$454.68-$527.68 + unknown costs" in text
+    assert "Existing models: owner's charges are not included" in text
+    assert "Warm app (1 x 0.5 CPU / 1Gi)" in text
+
+
+def test_cost_estimate_discloses_unknown_pricing_and_invalid_settings():
+    ok, lines = review(
+        {
+            "DEPLOYMENT_PROFILE": "payg",
+            "AZURE_SEARCH_SKU": "standard",
+            "AZURE_AI_CHAT_MODEL": "other-model",
+            "AZURE_AI_CHAT_DEPLOYMENT_TYPE": "GlobalProvisionedManaged",
+        }
+    )
+    text = "\n".join(lines)
+    assert ok
+    assert "Search standard" in text and "+ unknown costs" in text
+    assert "PTU idle charges are unknown" in text
+    assert "other-model: token pricing unknown" in text
+    ok, lines = review({"AZURE_SEARCH_REPLICAS": "bad"})
+    assert not ok
+    assert "AZURE_SEARCH_REPLICAS must be an integer" in lines[0]
