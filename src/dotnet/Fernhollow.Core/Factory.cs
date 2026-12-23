@@ -41,20 +41,16 @@ public static class Factory
             // for evaluation in the OpenAI package.
             var tokens = new BearerTokenPolicy(Credential(), settings.AzureAiTokenScope);
 #pragma warning disable OPENAI001
-            client = new OpenAIClient(tokens, new OpenAIClientOptions
-            {
-                Endpoint = new Uri($"{settings.AzureOpenAiEndpoint}/openai/v1"),
-            });
+            client = new OpenAIClient(tokens, ModelOptions(settings, new Uri($"{settings.AzureOpenAiEndpoint}/openai/v1")));
 #pragma warning restore OPENAI001
             (chatModel, embeddingModel) = (settings.ChatDeployment, settings.EmbeddingDeployment);
         }
         else
         {
             // Ollama or Foundry Local: no auth. The client needs a credential object, so it gets a placeholder.
-            client = new OpenAIClient(new ApiKeyCredential("not-used-by-local-servers"), new OpenAIClientOptions
-            {
-                Endpoint = new Uri(settings.LlmBaseUrl),
-            });
+            client = new OpenAIClient(
+                new ApiKeyCredential("not-used-by-local-servers"),
+                ModelOptions(settings, new Uri(settings.LlmBaseUrl)));
             (chatModel, embeddingModel) = (settings.LocalChatModel, settings.LocalEmbeddingModel);
         }
         var chat = client.GetChatClient(chatModel).AsIChatClient();
@@ -63,6 +59,13 @@ public static class Factory
         return (chat, embedder);
     }
 
+    private static OpenAIClientOptions ModelOptions(Settings settings, Uri endpoint) => new()
+    {
+        Endpoint = endpoint,
+        Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(HttpRetryHandler.CreateHttpClient(settings)),
+        RetryPolicy = new System.ClientModel.Primitives.ClientRetryPolicy(0),
+    };
+
     public static IRetriever BuildRetriever(Settings settings)
     {
         switch (settings.SearchProvider)
@@ -70,13 +73,20 @@ public static class Factory
             case "memory":
                 return new InMemoryRetriever();
             case "qdrant":
-                return new QdrantRetriever(settings.QdrantUrl, settings.SearchIndex);
+                var http = HttpRetryHandler.CreateHttpClient(settings);
+                http.Timeout = TimeSpan.FromSeconds(30);
+                return new QdrantRetriever(settings.QdrantUrl, settings.SearchIndex, http);
             default:
                 if (settings.SearchEndpoint.Length == 0)
                 {
                     throw new ArgumentException("AZURE_SEARCH_ENDPOINT is required when SEARCH_PROVIDER=azure");
                 }
-                return new AzureSearchRetriever(new Uri(settings.SearchEndpoint), settings.SearchIndex, Credential(), settings.SearchMode);
+                return new AzureSearchRetriever(
+                    new Uri(settings.SearchEndpoint),
+                    settings.SearchIndex,
+                    Credential(),
+                    settings.SearchMode,
+                    settings);
         }
     }
 

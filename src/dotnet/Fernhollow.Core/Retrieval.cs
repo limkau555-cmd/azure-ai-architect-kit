@@ -188,9 +188,24 @@ public sealed class AzureSearchRetriever : IRetriever
     private readonly SearchIndexClient _indexes;
     private readonly SearchClient _search;
 
-    public AzureSearchRetriever(Uri endpoint, string index, TokenCredential credential, string mode = "hybrid")
-        : this(new SearchIndexClient(endpoint, credential), index, mode)
+    public AzureSearchRetriever(
+        Uri endpoint,
+        string index,
+        TokenCredential credential,
+        string mode = "hybrid",
+        Settings? settings = null)
+        : this(CreateIndexClient(endpoint, credential, settings ?? new Settings()), index, mode)
     {
+    }
+
+    private static SearchIndexClient CreateIndexClient(Uri endpoint, TokenCredential credential, Settings settings)
+    {
+        var options = new SearchClientOptions
+        {
+            Transport = new Azure.Core.Pipeline.HttpClientTransport(HttpRetryHandler.CreateHttpClient(settings)),
+        };
+        options.Retry.MaxRetries = 0;
+        return new SearchIndexClient(endpoint, credential, options);
     }
 
     public AzureSearchRetriever(SearchIndexClient indexes, string index, string mode = "hybrid")

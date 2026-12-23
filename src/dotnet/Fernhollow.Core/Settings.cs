@@ -29,6 +29,9 @@ public sealed record Settings
     public bool IngestOnStartup { get; init; } = true;
     public string DataDir { get; init; } = "data/docs";
     public int MaxQuestionChars { get; init; } = 2000;
+    public int HttpMaxRetries { get; init; } = 3;
+    public int HttpRetryBaseDelayMs { get; init; } = 250;
+    public int HttpRetryMaxDelayMs { get; init; } = 10000;
 
     /// <summary>
     /// A relative DATA_DIR is looked up from the current folder and then its parents, because
@@ -92,6 +95,9 @@ public sealed record Settings
             IngestOnStartup = EnvBool("INGEST_ON_STARTUP", search == "memory"),
             DataDir = ResolveDataDir(Env("DATA_DIR", "data/docs")),
             MaxQuestionChars = int.Parse(Env("MAX_QUESTION_CHARS", "2000"), CultureInfo.InvariantCulture),
+            HttpMaxRetries = int.Parse(Env("HTTP_MAX_RETRIES", "3"), CultureInfo.InvariantCulture),
+            HttpRetryBaseDelayMs = int.Parse(Env("HTTP_RETRY_BASE_DELAY_MS", "250"), CultureInfo.InvariantCulture),
+            HttpRetryMaxDelayMs = int.Parse(Env("HTTP_RETRY_MAX_DELAY_MS", "10000"), CultureInfo.InvariantCulture),
         };
     }
 }
