@@ -21,7 +21,11 @@ public static class Factory
     public static TokenCredential Credential() =>
         new DefaultAzureCredential(new DefaultAzureCredentialOptions { ExcludeInteractiveBrowserCredential = true });
 
-    public static (IChatClient Chat, IEmbeddingGenerator<string, Embedding<float>> Embedder) BuildModels(Settings settings)
+    public static (IChatClient Chat, IEmbeddingGenerator<string, Embedding<float>> Embedder) BuildModels(Settings settings) =>
+        BuildModels(settings, null);
+
+    internal static (IChatClient Chat, IEmbeddingGenerator<string, Embedding<float>> Embedder) BuildModels(
+        Settings settings, HttpMessageHandler? transport)
     {
         if (settings.LlmProvider == "stub")
         {
@@ -41,7 +45,7 @@ public static class Factory
             // for evaluation in the OpenAI package.
             var tokens = new BearerTokenPolicy(Credential(), settings.AzureAiTokenScope);
 #pragma warning disable OPENAI001
-            client = new OpenAIClient(tokens, ModelOptions(settings, new Uri($"{settings.AzureOpenAiEndpoint}/openai/v1")));
+            client = new OpenAIClient(tokens, ModelOptions(settings, new Uri($"{settings.AzureOpenAiEndpoint}/openai/v1"), transport));
 #pragma warning restore OPENAI001
             (chatModel, embeddingModel) = (settings.ChatDeployment, settings.EmbeddingDeployment);
         }
@@ -50,7 +54,7 @@ public static class Factory
             // Ollama or Foundry Local: no auth. The client needs a credential object, so it gets a placeholder.
             client = new OpenAIClient(
                 new ApiKeyCredential("not-used-by-local-servers"),
-                ModelOptions(settings, new Uri(settings.LlmBaseUrl)));
+                ModelOptions(settings, new Uri(settings.LlmBaseUrl), transport));
             (chatModel, embeddingModel) = (settings.LocalChatModel, settings.LocalEmbeddingModel);
         }
         var chat = client.GetChatClient(chatModel).AsIChatClient();
@@ -59,10 +63,10 @@ public static class Factory
         return (chat, embedder);
     }
 
-    private static OpenAIClientOptions ModelOptions(Settings settings, Uri endpoint) => new()
+    private static OpenAIClientOptions ModelOptions(Settings settings, Uri endpoint, HttpMessageHandler? transport) => new()
     {
         Endpoint = endpoint,
-        Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(HttpRetryHandler.CreateHttpClient(settings)),
+        Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(HttpRetryHandler.CreateHttpClient(settings, transport)),
         RetryPolicy = new System.ClientModel.Primitives.ClientRetryPolicy(0),
     };
 

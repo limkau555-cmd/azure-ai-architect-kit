@@ -29,9 +29,8 @@ public sealed record Settings
     public bool IngestOnStartup { get; init; } = true;
     public string DataDir { get; init; } = "data/docs";
     public int MaxQuestionChars { get; init; } = 2000;
-    public int HttpMaxRetries { get; init; } = 3;
-    public int HttpRetryBaseDelayMs { get; init; } = 250;
-    public int HttpRetryMaxDelayMs { get; init; } = 10000;
+    public int MaxRetries { get; init; } = 3;
+    public double RetryMaxWaitSeconds { get; init; } = 8;
 
     /// <summary>
     /// A relative DATA_DIR is looked up from the current folder and then its parents, because
@@ -73,6 +72,16 @@ public sealed record Settings
         }
         var defaultDims = llm switch { "stub" => "256", "azure" => "1536", _ => "768" };
         var minScore = Env("MIN_RETRIEVAL_SCORE");
+        var maxRetries = int.Parse(Env("MAX_RETRIES", "3"), CultureInfo.InvariantCulture);
+        var maxWaitSeconds = double.Parse(Env("RETRY_MAX_WAIT_SECONDS", "8"), CultureInfo.InvariantCulture);
+        if (maxRetries < 0)
+        {
+            throw new ArgumentOutOfRangeException("MAX_RETRIES", "MAX_RETRIES must be non-negative.");
+        }
+        if (!double.IsFinite(maxWaitSeconds) || maxWaitSeconds < 0 || maxWaitSeconds > TimeSpan.MaxValue.TotalSeconds)
+        {
+            throw new ArgumentOutOfRangeException("RETRY_MAX_WAIT_SECONDS", "RETRY_MAX_WAIT_SECONDS must be a non-negative finite duration.");
+        }
         return new Settings
         {
             Profile = Env("DEPLOYMENT_PROFILE", "local"),
@@ -95,9 +104,8 @@ public sealed record Settings
             IngestOnStartup = EnvBool("INGEST_ON_STARTUP", search == "memory"),
             DataDir = ResolveDataDir(Env("DATA_DIR", "data/docs")),
             MaxQuestionChars = int.Parse(Env("MAX_QUESTION_CHARS", "2000"), CultureInfo.InvariantCulture),
-            HttpMaxRetries = int.Parse(Env("HTTP_MAX_RETRIES", "3"), CultureInfo.InvariantCulture),
-            HttpRetryBaseDelayMs = int.Parse(Env("HTTP_RETRY_BASE_DELAY_MS", "250"), CultureInfo.InvariantCulture),
-            HttpRetryMaxDelayMs = int.Parse(Env("HTTP_RETRY_MAX_DELAY_MS", "10000"), CultureInfo.InvariantCulture),
+            MaxRetries = maxRetries,
+            RetryMaxWaitSeconds = maxWaitSeconds,
         };
     }
 }
