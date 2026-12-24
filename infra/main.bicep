@@ -150,6 +150,14 @@ param budgetAmount int = 0
 @description('Optional email for budget alerts. Subscription Owners are always notified.')
 param alertEmail string = ''
 
+@description('Maximum number of retries for transient model and search responses.')
+@minValue(0)
+param maxRetries int = 3
+
+@description('Maximum wait in seconds for each retry.')
+@minValue(0)
+param retryMaxWaitSeconds int = 8
+
 @description('First day of the current month. Do not set this by hand.')
 param budgetStartDate string = utcNow('yyyy-MM-01')
 
@@ -270,6 +278,8 @@ module app 'modules/containerapps.bicep' = if (deployApp) {
       { name: 'DEPLOYMENT_PROFILE', value: deploymentProfile }
       { name: 'LLM_PROVIDER', value: 'azure' }
       { name: 'SEARCH_PROVIDER', value: 'azure' }
+      { name: 'MAX_RETRIES', value: string(maxRetries) }
+      { name: 'RETRY_MAX_WAIT_SECONDS', value: string(retryMaxWaitSeconds) }
       { name: 'AZURE_OPENAI_ENDPOINT', value: openAiEndpoint }
       { name: 'AZURE_AI_CHAT_DEPLOYMENT', value: chatDeploymentName }
       { name: 'AZURE_AI_EMBEDDING_DEPLOYMENT', value: embeddingDeploymentName }

@@ -45,7 +45,7 @@ jobs:
           MIN_RETRIEVAL_SCORE: "0.2"
           DEPLOYMENT_PROFILE: stub
           PYTHONPATH: src
-        run: python -m fernhollow.evaluation --out eval-stub.json --min-hit-rate 0.9
+        run: python -m fernhollow.evaluation --out eval-stub.json --min-hit-rate 0.9 --min-ndcg 0.9
       - uses: actions/upload-artifact@v4
         with:
           name: eval-stub

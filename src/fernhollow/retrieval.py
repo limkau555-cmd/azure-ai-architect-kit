@@ -16,6 +16,7 @@ import httpx
 
 from .chunking import Chunk
 from .models import TokenProvider
+from .retry import RetryPolicy, request_with_retry
 
 
 @dataclass
@@ -64,17 +65,31 @@ class InMemoryRetriever:
 
 
 class QdrantRetriever:
-    def __init__(self, url: str, collection: str, http: httpx.Client | None = None) -> None:
+    def __init__(
+        self,
+        url: str,
+        collection: str,
+        http: httpx.Client | None = None,
+        retry_policy: RetryPolicy | None = None,
+    ) -> None:
         self.url = url.rstrip("/")
         self.collection = collection
         self._http = http or httpx.Client(timeout=30.0)
+        self._retry_policy = retry_policy or RetryPolicy()
+
+    def _request(self, method: str, url: str, **kwargs) -> httpx.Response:
+        return request_with_retry(self._http, method, url, self._retry_policy, **kwargs)
 
     def ensure_index(self, dimensions: int) -> None:
-        response = self._http.get(f"{self.url}/collections/{self.collection}")
+        response = self._request("GET", f"{self.url}/collections/{self.collection}")
         if response.status_code == 200:
             return
+        if response.status_code != 404:
+            response.raise_for_status()
         body = {"vectors": {"size": dimensions, "distance": "Cosine"}}
-        self._http.put(f"{self.url}/collections/{self.collection}", json=body).raise_for_status()
+        self._request(
+            "PUT", f"{self.url}/collections/{self.collection}", json=body
+        ).raise_for_status()
 
     def upsert(self, chunks: list[Chunk], vectors: list[list[float]]) -> None:
         points = [
@@ -82,18 +97,18 @@ class QdrantRetriever:
             for c, v in zip(chunks, vectors, strict=True)
         ]
         url = f"{self.url}/collections/{self.collection}/points?wait=true"
-        self._http.put(url, json={"points": points}).raise_for_status()
+        self._request("PUT", url, json={"points": points}).raise_for_status()
 
     def search(self, query: str, vector: list[float], k: int) -> list[Hit]:
         url = f"{self.url}/collections/{self.collection}/points/search"
         body = {"vector": vector, "limit": k, "with_payload": True}
-        response = self._http.post(url, json=body)
+        response = self._request("POST", url, json=body)
         response.raise_for_status()
         return [Hit(Chunk(**p["payload"]), float(p["score"])) for p in response.json()["result"]]
 
     def count(self) -> int:
-        response = self._http.post(
-            f"{self.url}/collections/{self.collection}/points/count", json={"exact": True}
+        response = self._request(
+            "POST", f"{self.url}/collections/{self.collection}/points/count", json={"exact": True}
         )
         if response.status_code == 404:
             return 0
@@ -114,6 +129,7 @@ class AzureSearchRetriever:
         api_version: str = "2024-07-01",
         mode: str = "hybrid",
         http: httpx.Client | None = None,
+        retry_policy: RetryPolicy | None = None,
     ) -> None:
         if mode not in ("hybrid", "vector", "keyword"):
             raise ValueError("SEARCH_MODE must be hybrid, vector or keyword")
@@ -123,6 +139,10 @@ class AzureSearchRetriever:
         self.mode = mode
         self._token_provider = token_provider
         self._http = http or httpx.Client(timeout=30.0)
+        self._retry_policy = retry_policy or RetryPolicy()
+
+    def _request(self, method: str, url: str, **kwargs) -> httpx.Response:
+        return request_with_retry(self._http, method, url, self._retry_policy, **kwargs)
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -161,10 +181,15 @@ class AzureSearchRetriever:
         }
 
     def ensure_index(self, dimensions: int) -> None:
-        response = self._http.get(self._url(f"/indexes/{self.index}"), headers=self._headers())
+        response = self._request(
+            "GET", self._url(f"/indexes/{self.index}"), headers=self._headers()
+        )
         if response.status_code == 200:
             return
-        response = self._http.put(
+        if response.status_code != 404:
+            response.raise_for_status()
+        response = self._request(
+            "PUT",
             self._url(f"/indexes/{self.index}"),
             json=self.index_definition(dimensions),
             headers=self._headers(),
@@ -177,7 +202,8 @@ class AzureSearchRetriever:
             for c, v in zip(chunks, vectors, strict=True)
         ]
         for start in range(0, len(docs), 500):
-            response = self._http.post(
+            response = self._request(
+                "POST",
                 self._url(f"/indexes/{self.index}/docs/index"),
                 json={"value": docs[start : start + 500]},
                 headers=self._headers(),
@@ -195,7 +221,8 @@ class AzureSearchRetriever:
         return body
 
     def search(self, query: str, vector: list[float], k: int) -> list[Hit]:
-        response = self._http.post(
+        response = self._request(
+            "POST",
             self._url(f"/indexes/{self.index}/docs/search"),
             json=self.search_body(query, vector, k),
             headers=self._headers(),
@@ -215,8 +242,8 @@ class AzureSearchRetriever:
         return hits
 
     def count(self) -> int:
-        response = self._http.get(
-            self._url(f"/indexes/{self.index}/docs/$count"), headers=self._headers()
+        response = self._request(
+            "GET", self._url(f"/indexes/{self.index}/docs/$count"), headers=self._headers()
         )
         if response.status_code == 404:
             return 0

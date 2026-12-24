@@ -21,6 +21,7 @@ def build_models(settings: Settings):
             embedding_model=settings.embedding_deployment,
             dimensions=settings.embedding_dimensions,
             token_provider=EntraTokenProvider(settings.azure_ai_token_scope),
+            retry_policy=settings.retry_policy,
         )
         return client, client
     client = OpenAICompatibleClient(
@@ -28,6 +29,7 @@ def build_models(settings: Settings):
         chat_model=settings.local_chat_model,
         embedding_model=settings.local_embedding_model,
         dimensions=settings.embedding_dimensions,
+        retry_policy=settings.retry_policy,
     )
     return client, client
 
@@ -36,7 +38,9 @@ def build_retriever(settings: Settings):
     if settings.search_provider == "memory":
         return InMemoryRetriever()
     if settings.search_provider == "qdrant":
-        return QdrantRetriever(settings.qdrant_url, settings.search_index)
+        return QdrantRetriever(
+            settings.qdrant_url, settings.search_index, retry_policy=settings.retry_policy
+        )
     if not settings.search_endpoint:
         raise ValueError("AZURE_SEARCH_ENDPOINT is required when SEARCH_PROVIDER=azure")
     return AzureSearchRetriever(
@@ -45,6 +49,7 @@ def build_retriever(settings: Settings):
         token_provider=EntraTokenProvider(AzureSearchRetriever.SCOPE),
         api_version=settings.search_api_version,
         mode=settings.search_mode,
+        retry_policy=settings.retry_policy,
     )
 
 

@@ -1,0 +1,14 @@
+{
+  "checked": "2026-12-03",
+  "registry_monthly": 5.0,
+  "search_basic_monthly_per_unit": 73.73,
+  "private_endpoint_monthly": 7.30,
+  "secure_environment_monthly_max": 73.0,
+  "warm_app_default_monthly_min": 50.0,
+  "warm_app_default_monthly_max": 80.0,
+  "model_per_million_tokens": {
+    "gpt-5.4-mini": {"input": 0.75, "output": 4.50},
+    "gpt-5.4-nano": {"input": 0.20, "output": 1.25},
+    "text-embedding-3-small": {"input": 0.02}
+  }
+}

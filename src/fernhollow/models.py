@@ -26,6 +26,8 @@ from typing import Protocol
 
 import httpx
 
+from .retry import RetryPolicy, request_with_retry
+
 Message = dict[str, str]
 TokenProvider = Callable[[], str]
 
@@ -92,6 +94,7 @@ class OpenAICompatibleClient:
         token_provider: TokenProvider | None = None,
         http: httpx.Client | None = None,
         timeout: float = 60.0,
+        retry_policy: RetryPolicy | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.chat_model = chat_model
@@ -99,6 +102,7 @@ class OpenAICompatibleClient:
         self.dimensions = dimensions
         self._token_provider = token_provider
         self._http = http or httpx.Client(timeout=timeout)
+        self._retry_policy = retry_policy or RetryPolicy()
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json"}
@@ -107,7 +111,14 @@ class OpenAICompatibleClient:
         return headers
 
     def _post(self, path: str, body: dict) -> dict:
-        response = self._http.post(f"{self.base_url}{path}", json=body, headers=self._headers())
+        response = request_with_retry(
+            self._http,
+            "POST",
+            f"{self.base_url}{path}",
+            self._retry_policy,
+            json=body,
+            headers=self._headers(),
+        )
         if response.status_code >= 400:
             raise ModelError(
                 f"{path} returned {response.status_code}: {response.text[:300]}",

@@ -20,6 +20,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from .retry import RetryPolicy
+
 LLM_PROVIDERS = ("azure", "openai_compatible", "stub")
 SEARCH_PROVIDERS = ("azure", "qdrant", "memory")
 
@@ -86,6 +88,7 @@ class Settings:
     ingest_on_startup: bool
     data_dir: str
     max_question_chars: int
+    retry_policy: RetryPolicy
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -123,4 +126,8 @@ class Settings:
             ingest_on_startup=_env_bool("INGEST_ON_STARTUP", search_provider == "memory"),
             data_dir=_env("DATA_DIR", "data/docs"),
             max_question_chars=int(_env("MAX_QUESTION_CHARS", "2000")),
+            retry_policy=RetryPolicy(
+                max_retries=int(_env("MAX_RETRIES", "3")),
+                max_wait_seconds=float(_env("RETRY_MAX_WAIT_SECONDS", "8")),
+            ),
         )

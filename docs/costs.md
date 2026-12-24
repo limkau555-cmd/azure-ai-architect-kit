@@ -2,6 +2,12 @@
 
 Prices are USD list prices from the Azure Retail Prices API, checked on **3 December 2026** (sources in [research-notes.md](research-notes.md)). Your price depends on region, currency, agreement and offers. Always check the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/).
 
+The preprovision hook prints an approximate monthly idle-cost table using the selected
+profile and settings. Its price inputs are in `scripts/hooks/cost_prices.json`; update
+them and their checked date when updating this cost model. Unknown prices, existing
+resource charges and usage are not included in its subtotal. In particular, the
+secure environment management charge is unconfirmed and shown as a range.
+
 ## The rules
 
 1. **You pay for what exists, not what you use.** Some resources charge per hour even when idle.

@@ -62,6 +62,8 @@ def main() -> int:
         "AZURE_SEARCH_ENDPOINT",
         "AZURE_SEARCH_INDEX",
         "EMBEDDING_DIMENSIONS",
+        "MAX_RETRIES",
+        "RETRY_MAX_WAIT_SECONDS",
     ):
         if values.get(key):
             os.environ[key] = values[key]
